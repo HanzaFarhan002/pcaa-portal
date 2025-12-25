@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - PCAA System</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 350px; }
+        h2 { color: #003366; text-align: center; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        #key_section { display: none; }
+        button { width: 100%; padding: 12px; background: #003366; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    </style>
+    <script>
+        function toggleKeyField() {
+            var role = document.getElementById("role_select").value;
+            var keyField = document.getElementById("key_section");
+            keyField.style.display = (role === "instructor") ? "block" : "none";
+        }
+    </script>
+</head>
+<body>
+    <div class="card">
+        <h2>Register New Access</h2>
+        <form action="/register" method="POST">
+            <input type="email" name="email" placeholder="Enter Email / ID" required>
+            <input type="password" name="password" placeholder="Create Password" required>
+            <label>Role:</label>
+            <select name="role" id="role_select" onchange="toggleKeyField()">
+                <option value="student">Student</option>
+                <option value="instructor">Instructor</option>
+            </select>
+            <div id="key_section">
+                <input type="password" name="instructor_key" placeholder="Instructor Secret Key">
+            </div>
+            <button type="submit">Create Account</button>
+        </form>
+    </div>
+</body>
+</html>

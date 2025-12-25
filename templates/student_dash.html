@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCAA Dashboard | Flight Mission Control</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            /* JF-17 MISSION BACKGROUND */
+            background: linear-gradient(rgba(0, 32, 63, 0.9), rgba(0, 51, 102, 0.7)),
+                        url('https://upload.wikimedia.org/wikipedia/commons/e/e0/JF-17_Thunder_at_Paris_Air_Show_2015.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            color: #333;
+        }
+
+        /* Mission Header */
+        .header {
+            background: rgba(0, 34, 68, 0.95); backdrop-filter: blur(10px);
+            color: white; padding: 20px 40px; border-bottom: 4px solid #FFD700;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .header h1 { margin: 0; font-size: 1.8em; letter-spacing: 1px; font-weight: 800; }
+        
+        .logout { 
+            background: #cc0000; color: white; padding: 10px 20px; 
+            text-decoration: none; border-radius: 6px; font-weight: bold; transition: 0.3s;
+        }
+        .logout:hover { background: #ff3333; transform: scale(1.05); }
+
+        .container { padding: 40px; max-width: 1400px; margin: auto; }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 25px; margin-bottom: 50px;
+        }
+
+        /* Mission Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 15px;
+            padding: 25px; position: relative; overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3); transition: all 0.3s ease;
+        }
+
+        .card::before {
+            content: ""; display: block; height: 5px; width: 100%;
+            background: #FFD700; position: absolute; top: 0; left: 0;
+        }
+
+        /* Leaderboard Styling */
+        .leaderboard-container {
+            display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px;
+        }
+        .leader-item {
+            text-align: center; background: #f9f9f9; padding: 10px 20px; 
+            border-radius: 10px; border: 1px solid #eee; min-width: 150px;
+        }
+
+        /* Performance Table */
+        table { 
+            width: 100%; border-collapse: collapse; background: rgba(255, 255, 255, 0.95); 
+            border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        th { background: #003366; color: #FFD700; padding: 15px; text-align: left; }
+        td { padding: 15px; border-bottom: 1px solid #ddd; font-weight: 500; }
+
+        .btn { 
+            background: #003366; color: #FFD700; padding: 12px; 
+            text-decoration: none; border-radius: 8px; font-weight: 800; 
+            text-align: center; margin-top: 15px; display: flex;
+            align-items: center; justify-content: center; gap: 10px;
+            transition: 0.3s; text-transform: uppercase; border: none; width: 100%;
+        }
+        .btn:hover { background: #00203F; color: #ffffff; }
+
+        h2 { color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); margin-top: 30px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1><i class="fas fa-shield-halved" style="color: #FFD700;"></i> PCAA ANO-66 PORTAL</h1>
+        <a href="/logout" class="logout"><i class="fas fa-sign-out-alt"></i> SIGN OUT</a>
+    </div>
+
+    <div class="container">
+        
+        <div class="card" style="margin-bottom: 30px; background: rgba(255,255,255,0.95);">
+            <h3 style="color: #003366; margin-bottom: 15px;"><i class="fas fa-medal"></i> PCAA TOP PERFORMERS</h3>
+            <div class="leaderboard-container">
+                {% for user, avg in leaderboard %}
+                <div class="leader-item">
+                    <b style="color: #003366; font-size: 1.1em;">#{{ loop.index }}</b><br>
+                    <span style="font-size: 0.9em; font-weight: bold;">{{ user.split('@')[0] }}</span><br>
+                    <span style="background: #FFD700; color: #003366; padding: 2px 12px; border-radius: 20px; font-weight: bold; font-size: 0.85em;">{{ avg|round(1) }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <h2><i class="fas fa-chart-line"></i> MISSION PROGRESS ANALYTICS</h2>
+        <div class="card" style="margin-bottom: 40px; background: white;">
+            <canvas id="performanceChart" height="100"></canvas>
+        </div>
+
+        <h2><i class="fas fa-th-large"></i> AVAILABLE MODULES</h2>
+        <div class="grid">
+            {% for module in modules %}
+            <div class="card">
+                <h3 style="color: #003366; margin:0 0 10px 0;">
+                    <i class="fas fa-book-open" style="color: #FFD700;"></i> 
+                    Module {{ loop.index }}
+                </h3>
+                <p style="font-weight: 500; min-height: 45px; color: #555;">{{ module }}</p>
+                <a href="{{ url_for('quiz', module_num=loop.index) }}" class="btn">
+                    <i class="fas fa-play-circle"></i> START MISSION
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h2><i class="fas fa-history"></i> MISSION LOGS</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Module</th>
+                    <th>Accuracy</th>
+                    <th>Percentage</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in history %}
+                <tr>
+                    <td>{{ res.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>Module {{ res.module_num }}</td>
+                    <td>{{ res.score }} / {{ res.total }}</td>
+                    <td>{{ res.percentage }}%</td>
+                    <td style="color: {{ 'green' if res.percentage >= 75 else 'red' }}; font-weight: bold;">
+                        {{ 'PASS' if res.percentage >= 75 else 'FAIL' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ labels|tojson }},
+                datasets: [{
+                    label: 'Mission Accuracy (%)',
+                    data: {{ values|tojson }},
+                    backgroundColor: 'rgba(255, 215, 0, 0.2)',
+                    borderColor: '#FFD700',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#003366',
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PCAA Mission Exam | Module {{ module_num }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            /* JF-17 Big Blend Background */
+            background: linear-gradient(rgba(0, 32, 63, 0.9), rgba(0, 51, 102, 0.7)),
+                        url('https://upload.wikimedia.org/wikipedia/commons/e/e0/JF-17_Thunder_at_Paris_Air_Show_2015.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Glass-morphism Quiz Container */
+        .quiz-container {
+            max-width: 850px;
+            width: 90%;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.5);
+            border-top: 6px solid #FFD700; /* Gold PCAA Accent */
+            position: relative;
+        }
+
+        /* Mission Progress Bar */
+        .progress-container {
+            width: 100%;
+            background: #002244;
+            height: 12px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: #FFD700;
+            transition: 0.5s ease;
+        }
+
+        /* Question Visibility & Animation */
+        .question {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cockpit-Style Option Buttons */
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 18px;
+            text-align: left;
+            background: white;
+            border: 2px solid #003366;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #003366;
+            transition: 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #eef6ff;
+            transform: translateX(8px);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        /* Status Colors */
+        .correct {
+            background: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+        }
+
+        .wrong {
+            background: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+        }
+
+        /* Navigation */
+        .nav-btns {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 35px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .btn-nav {
+            background: #003366;
+            color: #FFD700;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .btn-nav:disabled {
+            background: #ccc;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: #002244;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* Result Area */
+        #results-area {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .stat-box {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+        }
+
+        .stat {
+            padding: 20px;
+            border-radius: 12px;
+            background: #f8f9fa;
+            width: 30%;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .stat h3 {
+            font-size: 2.5em;
+            margin: 0;
+            color: #003366;
+        }
+
+        .pass-fail-text {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div style="background: #002244; color: #FFD700; padding: 10px; border-radius: 8px; text-align: center; margin-bottom: 20px; font-weight: bold; border: 1px solid #FFD700;">
+        <i class="fas fa-clock"></i> REMAINING MISSION TIME: <span id="timerDisplay">--:--</span>
+    </div>
+
+    <div id="quiz-area">
+        <h2 style="color: #003366; margin: 0;">
+            <i class="fas fa-plane-departure"></i> MODULE {{ module_num }} MISSION
+        </h2>
+        
+        <div class="progress-container">
+            <div id="pBar" class="progress-bar"></div>
+        </div>
+        
+        {% for q in questions %}
+        <div class="question" id="q-{{ loop.index0 }}">
+            <h3 style="color: #666; font-size: 1em;">
+                EVALUATION: Question {{ loop.index }} of {{ questions|length }}
+            </h3>
+            <p style="font-size: 1.3em; font-weight: 600; margin: 20px 0; color: #111;">
+                {{ q.question_text }}
+            </p>
+            
+            <div class="options">
+                <button class="option-btn" onclick="checkAnswer(this, 'A', '{{ q.correct_answer }}')">
+                    <span>A) {{ q.option_a }}</span><i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="option-btn" onclick="checkAnswer(this, 'B', '{{ q.correct_answer }}')">
+                    <span>B) {{ q.option_b }}</span><i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="option-btn" onclick="checkAnswer(this, 'C', '{{ q.correct_answer }}')">
+                    <span>C) {{ q.option_c }}</span><i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="option-btn" onclick="checkAnswer(this, 'D', '{{ q.correct_answer }}')">
+                    <span>D) {{ q.option_d }}</span><i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="nav-btns">
+            <button class="btn-nav" id="prevBtn" onclick="changeQuestion(-1)" disabled>
+                <i class="fas fa-arrow-left"></i> PREVIOUS
+            </button>
+            <button class="btn-nav" id="nextBtn" onclick="changeQuestion(1)">
+                NEXT QUESTION <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="results-area">
+        <i class="fas fa-trophy" style="font-size: 5em; color: #FFD700; margin-bottom: 10px;"></i>
+        <h2 style="color: #003366; margin: 0;">MISSION DEBRIEF COMPLETE</h2>
+        <p style="color: #666;">Evaluation records for Module {{ module_num }}</p>
+
+        <div class="stat-box">
+            <div class="stat">
+                <h3 id="total-correct">0</h3>
+                <p>CORRECT</p>
+            </div>
+            <div class="stat">
+                <h3 id="total-wrong">0</h3>
+                <p>WRONG</p>
+            </div>
+            <div class="stat">
+                <h3 id="final-percentage">0%</h3>
+                <p>SCORE</p>
+            </div>
+        </div>
+
+        <div id="pass-fail-msg" class="pass-fail-text"></div>
+        
+        <a href="/student_dashboard" class="btn-nav" style="text-decoration: none; display: inline-block; margin-top: 10px;">
+            <i class="fas fa-home"></i> RETURN TO HANGAR
+        </a>
+    </div>
+</div>
+
+<script>
+    let currentQ = 0;
+    let score = 0;
+    let wrong = 0;
+    let timeLeft = {{ time_limit }} * 60; // Convert minutes to seconds
+    const questions = document.querySelectorAll('.question');
+    const quizArea = document.getElementById('quiz-area');
+    const resultsArea = document.getElementById('results-area');
+
+    // Initialize first question
+    if(questions.length > 0) {
+        questions[0].classList.add('active');
+    }
+
+    // MISSION TIMER LOGIC
+    function startTimer() {
+        const display = document.getElementById('timerDisplay');
+        const timerInterval = setInterval(() => {
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            display.innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("TIME EXPIRED! AUTO-SUBMITTING MISSION.");
+                showResults(); // Trigger the end of the quiz
+            }
+            timeLeft--;
+        }, 1000);
+    }
+
+    function checkAnswer(btn, selected, correct) {
+        const buttons = btn.parentElement.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true); 
+
+        if (selected === correct) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            wrong++;
+            buttons.forEach(b => {
+                if (b.innerText.trim().startsWith(correct)) {
+                    b.classList.add('correct');
+                }
+            });
+        }
+    }
+
+    function changeQuestion(step) {
+        questions[currentQ].classList.remove('active');
+        currentQ += step;
+
+        let progress = (currentQ / questions.length) * 100;
+        document.getElementById('pBar').style.width = progress + "%";
+
+        if (currentQ >= questions.length) {
+            showResults();
+        } else {
+            questions[currentQ].classList.add('active');
+            document.getElementById('prevBtn').disabled = (currentQ === 0);
+            
+            if (currentQ === questions.length - 1) {
+                document.getElementById('nextBtn').innerHTML = 'FINISH MISSION <i class="fas fa-check-circle"></i>';
+            } else {
+                document.getElementById('nextBtn').innerHTML = 'NEXT QUESTION <i class="fas fa-arrow-right"></i>';
+            }
+        }
+    }
+
+    function showResults() {
+        // Stop timer visually
+        timeLeft = 0; 
+        document.getElementById('timerDisplay').innerText = "MISSION CLOSED";
+        
+        quizArea.style.display = 'none';
+        resultsArea.style.display = 'block';
+        
+        const totalQuestions = questions.length;
+        const percentage = Math.round((score / totalQuestions) * 100);
+        
+        document.getElementById('total-correct').innerText = score;
+        document.getElementById('total-wrong').innerText = wrong;
+        document.getElementById('final-percentage').innerText = percentage + "%";
+        
+        fetch('/save_score', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                module_num: {{ module_num }},
+                score: score,
+                total: totalQuestions,
+                percentage: percentage
+            })
+        });
+
+        const msg = document.getElementById('pass-fail-msg');
+        if (percentage >= 75) {
+            msg.innerText = "MISSION SUCCESS: PCAA STANDARDS MET";
+            msg.style.color = "#28a745";
+        } else {
+            msg.innerText = "MISSION FAILURE: ADDITIONAL TRAINING REQUIRED";
+            msg.style.color = "#dc3545";
+        }
+    }
+
+    window.onload = startTimer;
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - PCAA Student Access</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5; }
+        .card { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 300px; }
+        h2 { color: #003366; text-align: center; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #003366; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .link { text-align: center; margin-top: 15px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Student Registration</h2>
+        <form action="/register" method="POST">
+            <input type="email" name="email" placeholder="Your Email / ID" required>
+            <input type="password" name="password" placeholder="Create Password" required>
+            <button type="submit">Create My Account</button>
+        </form>
+        <div class="link">
+            Already have access? <a href="/">Login here</a>
+        </div>
+    </div>
+</body>
+</html>
